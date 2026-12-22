@@ -23,6 +23,13 @@ awk '/^\ttplink,fr365-v1\)/ { print "\ttenda,ax12l-pro)"; print "\t\taddr=$(cat 
  print "\t\t[ \"$PHYNBR\" = \"0\" ] && macaddr_add $addr 2 > /sys${DEVPATH}/macaddress";
  print "\t\t[ \"$PHYNBR\" = \"1\" ] && macaddr_add $addr 3 > /sys${DEVPATH}/macaddress"; print "\t\t;;" } {print}' \
  "$W" > /tmp/n.$$ && cat /tmp/n.$$ > "$W"
+# 2a. factory MAC: the kernel has no source for it, so read it from CFG early in boot
+M="$B/lib/preinit/10_fix_eth_mac.sh"
+once "$M" 'acer,vero-w6m)'
+awk '/^\tacer,vero-w6m\)/ { print "\ttenda,ax12l-pro)"; print "\t\taddr=$(mtd_get_mac_ascii CFG TENDA.lan_mac)";
+ print "\t\t[ -n \"$addr\" ] && ip link set dev eth0 address \"$addr\""; print "\t\t;;" } {print}' \
+ "$M" > /tmp/n.$$ && cat /tmp/n.$$ > "$M"
+grep -q 'tenda,ax12l-pro' "$M"
 # 3. sysupgrade: SPI-NOR, not NAND
 P="$B/lib/upgrade/platform.sh"
 awk '/^platform_do_upgrade\(\)/{u=1} {print}
