@@ -7,6 +7,7 @@ once() { # file, exact line to anchor on: must occur exactly once in range
 	n=$(grep -cF "$2" "$1" || true); [ "$n" -ge 1 ] || { echo "anchor missing: $2 in $1" >&2; exit 1; }; }
 grep -q 'tenda_ax12l-pro' "$T/image/filogic.mk" && { echo "already applied"; exit 0; }
 cp "$2" "$T/dts/mt7981b-tenda-ax12l-pro.dts"
+cp "$(dirname "$2")/999-mtd-spi-nor-en25qx128a-unlock.patch" "$T/patches-6.12/"
 
 # 1. ports: lan1-lan3 + wan
 once "$B/etc/board.d/02_network" 'teralink,tl3020-256mb)'
@@ -27,7 +28,7 @@ awk '/^\ttplink,fr365-v1\)/ { print "\ttenda,ax12l-pro)"; print "\t\taddr=$(cat 
 M="$B/lib/preinit/10_fix_eth_mac.sh"
 once "$M" 'acer,vero-w6m)'
 awk '/^\tacer,vero-w6m\)/ { print "\ttenda,ax12l-pro)"; print "\t\taddr=$(mtd_get_mac_ascii CFG TENDA.lan_mac)";
- print "\t\t[ -n \"$addr\" ] && ip link set dev eth0 address \"$addr\""; print "\t\t;;" } {print}' \
+ print "\t\t[ -n \"$addr\" ] && { ip link set dev eth0 down; ip link set dev eth0 address \"$addr\"; ip link set dev eth0 up; }"; print "\t\t;;" } {print}' \
  "$M" > /tmp/n.$$ && cat /tmp/n.$$ > "$M"
 grep -q 'tenda,ax12l-pro' "$M"
 # 3. sysupgrade: SPI-NOR, not NAND

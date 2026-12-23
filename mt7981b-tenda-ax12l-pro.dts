@@ -78,7 +78,7 @@
 	switch: switch@1f {
 		compatible = "mediatek,mt7531";
 		reg = <31>;
-		reset-gpios = <&pio 39 GPIO_ACTIVE_LOW>;
+		reset-gpios = <&pio 39 GPIO_ACTIVE_HIGH>;
 		interrupt-controller;
 		#interrupt-cells = <1>;
 		interrupt-parent = <&pio>;
@@ -93,7 +93,7 @@
 
 		port@0 {
 			reg = <0>;
-			label = "lan1";
+			label = "lan3";
 		};
 
 		port@1 {
@@ -103,7 +103,7 @@
 
 		port@2 {
 			reg = <2>;
-			label = "lan3";
+			label = "lan1";
 		};
 
 		port@3 {
@@ -134,7 +134,6 @@
 		compatible = "jedec,spi-nor";
 		reg = <0>;
 
-		linux,force-sr-unlock;
 
 		spi-max-frequency = <52000000>;
 		spi-tx-bus-width = <4>;
